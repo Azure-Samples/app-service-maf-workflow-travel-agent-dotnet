@@ -48,18 +48,12 @@ public class WeatherAdvisorAgent : BaseAgent
         string[] interests,
         CancellationToken cancellationToken = default)
     {
-        var agentHandle = await CreateAgentAsync(cancellationToken);
-        var agent = agentHandle.Agent;
+        var weatherSummary = string.Join("\n\n", forecasts.Select(f =>
+            $"{f.Name}: {f.Temperature}°{f.TemperatureUnit}, {f.ShortForecast}\n" +
+            $"Details: {f.DetailedForecast}\n" +
+            $"Wind: {f.WindSpeed} {f.WindDirection}"));
 
-        try
-        {
-            var weatherSummary = string.Join("\n\n", forecasts.Select(f =>
-                $"{f.Name}: {f.Temperature}°{f.TemperatureUnit}, {f.ShortForecast}\n" +
-                $"Details: {f.DetailedForecast}\n" +
-                $"Wind: {f.WindSpeed} {f.WindDirection}"));
-
-            var session = await agent.CreateSessionAsync(cancellationToken: cancellationToken);
-            var prompt = $@"Provide weather-based travel advice for {destination}:
+        var prompt = $@"Provide weather-based travel advice for {destination}:
 
 WEATHER FORECAST:
 {weatherSummary}
@@ -75,13 +69,6 @@ Please provide:
 
 Tailor your advice to their interests: {string.Join(", ", interests)}";
 
-            var response = await agent.RunAsync(prompt, session, cancellationToken: cancellationToken);
-
-            return response.Text ?? "Unable to generate weather advice.";
-        }
-        finally
-        {
-            await DeleteAgentAsync(agentHandle, cancellationToken);
-        }
+        return await RunPromptAsync(prompt, "Unable to generate weather advice.", cancellationToken);
     }
 }

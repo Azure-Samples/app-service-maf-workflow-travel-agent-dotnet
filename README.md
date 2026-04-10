@@ -2,6 +2,8 @@
 
 A demonstration of building asynchronous, long-running AI applications using **multi-agent workflows** with the [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/overview/agent-framework-overview) on Azure App Service. This sample showcases **code-generated multi-agent orchestration** with 6 specialized AI agents, external API integrations (weather, currency), and background processing with Service Bus and Cosmos DB.
 
+> **Current baseline:** This repo is aligned to the Microsoft Agent Framework GA Foundry stack using `Microsoft.Agents.AI.Foundry` `1.1.0` and an Azure AI Foundry project endpoint provisioned by `azd`.
+
 > **🆕 What's Different?**  
 > This sample demonstrates **advanced multi-agent patterns** with code-generated workflow orchestration, whereas the [original single-agent sample](https://github.com/Azure-Samples/app-service-agent-framework-travel-agent-dotnet-webjob) uses a single Foundry-portal agent. This version creates 6 specialized agents in code (Currency Converter, Weather Advisor, Local Knowledge, Itinerary Planner, Budget Optimizer, Coordinator) that collaborate through a 4-phase workflow with parallel and sequential execution.
 
@@ -129,22 +131,22 @@ The [Microsoft Agent Framework](https://learn.microsoft.com/agent-framework/over
 3. **Custom agents** - Fully custom implementations of the AIAgent base class
 4. **Proxy agents** - Connections to remote agents via protocols like A2A
 
-This sample uses **Azure AI Foundry Agents** (the server-side managed type), which provides:
+This sample uses a **Foundry-backed Agent Framework flow** through the Azure AI Foundry project endpoint, which provides:
 
-- **Persistent Agents**: Server-side agents that maintain context across multiple interactions
-- **Conversation Threads**: Organized conversation history and state management
-- **Agent Runs**: Structured execution with progress tracking and lifecycle management
-- **Multi-Turn Interactions**: Complex workflows with iterative AI processing
-- **Tool Integration**: Extensible function calling and integration capabilities
+- **GA package baseline**: `Microsoft.Agents.AI.Foundry` `1.1.0`
+- **Foundry-backed execution**: The shared layer creates hosted agent versions with `AgentAdministrationClient.CreateAgentVersionAsync(...)` and wraps them with `AIProjectClient.AsAIAgent(...)`
+- **Session context**: Multi-step planning can keep the conversation state needed for a run
+- **Agent runs**: Structured execution with progress tracking and lifecycle management
+- **Tool integration**: Extensible function calling and integration capabilities
 
 ### Code-Generated Agents vs. Foundry Portal Agents
 
-This sample demonstrates **programmatic agent creation** using the Azure AI Foundry Agent type - all 6 agents are defined and created as server-side Foundry agent resources entirely in C# code. This differs from the original sample which used agents created through the Azure AI Foundry portal UI:
+This sample demonstrates **programmatic agent orchestration** using the GA Foundry package - all 6 agents are defined in C# and executed against the Azure AI Foundry project endpoint. This differs from the original sample which emphasized a Foundry portal-created agent:
 
 **✅ Code-Generated Foundry Agents (This Sample)**
-- Azure AI Foundry Agent resources defined in C# with `CreateAIAgentAsync()` calls
+- Azure AI Foundry agent versions are created in C# with `CreateAgentVersionAsync(...)`, then executed via `AsAIAgent(...)` and `RunAsync(...)`
 - Instructions, names, and configurations in source code
-- Agents created/deleted per workflow run (ephemeral)
+- Agents are created and cleaned up per workflow run
 - Version-controlled and testable
 - Easy to modify and redeploy
 - Supports CI/CD pipelines
@@ -157,7 +159,7 @@ This sample demonstrates **programmatic agent creation** using the Azure AI Foun
 - Harder to version control
 - Manual setup per environment
 
-Both approaches create actual server-side Azure AI Foundry Agent resources that execute on Foundry's infrastructure. The code-first approach enables better DevOps practices, automated testing, and easier collaboration across teams.
+Both approaches execute on Azure AI Foundry, but this sample keeps the orchestration and agent definitions in source control for easier DevOps, review, and collaboration.
 
 *Note: Agent Framework also supports other agent types (like Azure OpenAI ChatCompletion agents) that don't create server-side Foundry resources, giving you full orchestration control. We may demonstrate this in a future sample.*
 
@@ -369,10 +371,10 @@ flowchart TB
    - **Why Cosmos over Redis?** See comparison below
 
 4. **Azure AI Foundry** - Agent Framework Runtime
-   - **AI Services**: Azure OpenAI resource hosting gpt-4o model
-   - **AI Project**: Agent Framework project for persistent agents
-   - **Persistent Agents**: Server-side agents with conversation threads
-   - **Agent Runs**: Structured execution with progress tracking
+   - **AI Services**: Azure-hosted GPT-4o deployment
+   - **AI Project**: Foundry project endpoint used by the shared agent layer
+   - **Foundry-backed Agent Flow**: GA `Microsoft.Agents.AI.Foundry` `1.1.0` integration
+   - **Agent Runs / Sessions**: Structured execution with progress tracking
    - Multi-phase travel planning with incremental status updates
 
 ## State Management: Cosmos DB vs Redis
@@ -561,13 +563,15 @@ All configuration except for the WebJob settings is automatically set via `azd`.
 
 | Variable | Description |
 |----------|-------------|
-| `ServiceBus__FullyQualifiedNamespace` | Service Bus namespace endpoint |
+| `ServiceBus__Namespace` | Service Bus namespace endpoint |
 | `ServiceBus__QueueName` | Queue name (travel-plans) |
 | `CosmosDb__Endpoint` | Cosmos DB endpoint URL |
 | `CosmosDb__DatabaseName` | Database name (TravelPlanner) |
-| `CosmosDb__ContainerName` | Container name (travel-plans) |
-| `Agent__Endpoint` | Azure AI Foundry project endpoint |
+| `CosmosDb__ContainerName` | Container name (`TaskStatus`) |
+| `Agent__AzureOpenAIEndpoint` | Azure AI Foundry project endpoint |
 | `Agent__ModelDeploymentName` | Model deployment name (gpt-4o) |
+
+> **Note:** `Agent__AzureOpenAIEndpoint` keeps its historical name in code/config, but the value should now be the **Foundry project endpoint** from `azd`, e.g. `https://<ai-services-name>.services.ai.azure.com/api/projects/<project-name>`.
 
 ## Usage
 
@@ -748,7 +752,7 @@ Response when complete:
    - Consider increasing deployment quota if hitting rate limits
 
 3. **Agent Framework endpoint:**
-   - Verify endpoint format: `https://ai-<unique-id>.openai.azure.com/api/projects/proj-<unique-id>`
+   - Verify `Agent__AzureOpenAIEndpoint` uses the Foundry project format: `https://<ai-services-name>.services.ai.azure.com/api/projects/<project-name>`
    - Ensure AI Project child resource exists under AI Services
 
 ## Cleanup
@@ -771,10 +775,10 @@ This will delete the resource group and all contained resources (App Service, Se
 
 ### Agent Framework on App Service (Using Azure AI Foundry Agents)
 - **Multi-Agent Workflows**: Specialized agents collaborate through code-defined orchestration
-- **Server-Side Execution**: Azure AI Foundry Agent resources execute on Foundry's infrastructure
+- **Foundry-Backed Execution**: The GA `Microsoft.Agents.AI.Foundry` layer runs against the Azure AI Foundry project endpoint
 - **Managed Lifecycle**: Foundry agents created per request, cleaned up after completion
 - **Parallel Execution**: Independent agents run simultaneously for faster processing
-- **Thread-Based**: Conversation threads organize multi-turn interactions
+- **Session-Based**: Foundry sessions organize multi-turn interactions
 - **Progress Tracking**: Real-time status updates from agent execution
 - **No Infrastructure**: Fully managed on App Service, no containers or orchestrators needed
 

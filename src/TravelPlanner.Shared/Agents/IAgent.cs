@@ -11,12 +11,12 @@ public interface IAgent
     string AgentType { get; }
 
     /// <summary>
-    /// Creates a new Agent Framework agent instance
+    /// Creates a Foundry-backed agent instance for the current operation
     /// </summary>
     Task<HostedAgentHandle> CreateAgentAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Cleans up agent resources
+    /// Cleans up any hosted agent resources created for the operation
     /// </summary>
     Task DeleteAgentAsync(HostedAgentHandle agentHandle, CancellationToken cancellationToken = default);
 }

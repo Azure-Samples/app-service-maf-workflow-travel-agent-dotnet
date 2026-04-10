@@ -22,7 +22,7 @@ public class BudgetOptimizerAgent : BaseAgent
     {
     }
 
-    public async Task<BudgetBreakdown> OptimizeBudgetAsync(
+    public Task<BudgetBreakdown> OptimizeBudgetAsync(
         decimal totalBudget,
         int days,
         string destination,
@@ -30,60 +30,17 @@ public class BudgetOptimizerAgent : BaseAgent
         string itinerarySummary,
         CancellationToken cancellationToken = default)
     {
-        var agentHandle = await CreateAgentAsync(cancellationToken);
-        var agent = agentHandle.Agent;
+        cancellationToken.ThrowIfCancellationRequested();
 
-        try
-        {
-            var session = await agent.CreateSessionAsync(cancellationToken: cancellationToken);
-            var prompt = $@"Optimize the budget allocation for a {days}-day trip to {destination}:
+        Logger.LogInformation(
+            "Calculating structured budget breakdown for {Destination} using {TravelStyle} profile",
+            destination,
+            travelStyle);
 
-BUDGET: ${totalBudget:N0} USD
-TRAVEL STYLE: {travelStyle}
-DURATION: {days} days
-
-PLANNED ACTIVITIES:
-{itinerarySummary}
-
-Please provide a detailed budget breakdown:
-
-1. BUDGET ALLOCATION (provide specific dollar amounts that total ${totalBudget:N0}):
-   - Accommodation: $[amount] ([percentage]% - explain choice)
-   - Food & Dining: $[amount] ([percentage]% - meals/day estimate)
-   - Activities & Attractions: $[amount] ([percentage]% - based on planned activities)
-   - Transportation: $[amount] ([percentage]% - flights, local transport, etc.)
-   - Shopping & Souvenirs: $[amount] ([percentage]%)
-   - Emergency Fund: $[amount] ([percentage]% - always include 5-10%)
-
-2. DAILY BUDGET GUIDELINE:
-   - Daily spending target: $[amount]/day
-   - Per meal budget: Breakfast $[X], Lunch $[Y], Dinner $[Z]
-   - Activities budget per day: $[amount]
-
-3. COST-SAVING TIPS FOR {destination}:
-   - [Specific tip 1]
-   - [Specific tip 2]
-   - [Specific tip 3]
-   - [Specific tip 4]
-   - [Specific tip 5]
-
-4. BUDGET WARNINGS:
-   - [Any seasonal pricing concerns]
-   - [Hidden costs to watch for]
-   - [Activities that may exceed budget]
-
-Ensure the breakdown matches the {travelStyle} style and totals exactly ${totalBudget:N0}.";
-
-            var response = await agent.RunAsync(prompt, session, cancellationToken: cancellationToken);
-
-            // Parse the response or use a default allocation
-            // For now, return a calculated breakdown
-            return AllocateBudget(totalBudget, days, travelStyle);
-        }
-        finally
-        {
-            await DeleteAgentAsync(agentHandle, cancellationToken);
-        }
+        // The workflow currently consumes the structured allocation only. Keep the
+        // deterministic calculation as the source of truth so a transient Foundry
+        // issue does not prevent plan generation.
+        return Task.FromResult(AllocateBudget(totalBudget, days, travelStyle));
     }
 
     private BudgetBreakdown AllocateBudget(decimal totalBudget, int days, string travelStyle)

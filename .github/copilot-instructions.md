@@ -37,7 +37,7 @@ There is no separate lint/format command or config checked into the repo today; 
 ## Key conventions
 
 - Preserve the **async request-reply** pattern. Do not move itinerary generation into the API request path; long-running Agent Framework work belongs in the WebJob.
-- The repo currently targets **Microsoft Agent Framework rc5** (`Microsoft.Agents.AI.AzureAI` `1.0.0-rc5` plus `Azure.AI.Projects`). Do not mix in GA 1.x API shapes unless the whole repo is being migrated together.
+- The repo now targets the **Microsoft Agent Framework GA Foundry stack** (`Microsoft.Agents.AI.Foundry` `1.1.0`). Keep changes aligned with the existing Foundry-backed `AIProjectClient` / `AIAgent.RunAsync(...)` flow and do not reintroduce rc5-era `Microsoft.Agents.AI.AzureAI` APIs.
 - `TaskStatus` is stored in Cosmos with a lowercase `id` field that mirrors `TaskId`. Use the task id as the partition key. Completed itinerary documents use `${taskId}_result`.
 - Task/status documents are intentionally ephemeral: both task status and final result use a **24-hour TTL** (`86400` seconds).
 - Keep configuration names consistent across API, WebJob, and infrastructure: `ServiceBus__Namespace`, `ServiceBus__QueueName`, `CosmosDb__Endpoint`, `CosmosDb__DatabaseName`, `CosmosDb__ContainerName`, `Agent__AzureOpenAIEndpoint`, `Agent__ModelDeploymentName`, and `App__BaseUrl`.

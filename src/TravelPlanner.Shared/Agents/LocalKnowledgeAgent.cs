@@ -27,13 +27,7 @@ public class LocalKnowledgeAgent : BaseAgent
         string? specialRequests,
         CancellationToken cancellationToken = default)
     {
-        var agentHandle = await CreateAgentAsync(cancellationToken);
-        var agent = agentHandle.Agent;
-
-        try
-        {
-            var session = await agent.CreateSessionAsync(cancellationToken: cancellationToken);
-            var prompt = $@"Provide comprehensive local knowledge for {destination}:
+        var prompt = $@"Provide comprehensive local knowledge for {destination}:
 
 TRAVELER INTERESTS: {string.Join(", ", interests)}
 {(string.IsNullOrEmpty(specialRequests) ? "" : $"SPECIAL REQUESTS: {specialRequests}")}
@@ -74,13 +68,6 @@ Please provide:
 
 Tailor advice to their interests: {string.Join(", ", interests)}";
 
-            var response = await agent.RunAsync(prompt, session, cancellationToken: cancellationToken);
-
-            return response.Text ?? "Unable to generate local knowledge.";
-        }
-        finally
-        {
-            await DeleteAgentAsync(agentHandle, cancellationToken);
-        }
+        return await RunPromptAsync(prompt, "Unable to generate local knowledge.", cancellationToken);
     }
 }

@@ -29,20 +29,14 @@ public class ItineraryPlannerAgent : BaseAgent
         string localKnowledge,
         CancellationToken cancellationToken = default)
     {
-        var agentHandle = await CreateAgentAsync(cancellationToken);
-        var agent = agentHandle.Agent;
+        var days = (request.EndDate - request.StartDate).Days + 1;
 
-        try
-        {
-            var days = (request.EndDate - request.StartDate).Days + 1;
+        var weatherSummary = forecasts.Any()
+            ? string.Join("\n", forecasts.GroupBy(f => f.Date.Date).Select(g =>
+                $"{g.Key:MMM dd}: {g.First().Temperature}°{g.First().TemperatureUnit}, {g.First().ShortForecast}"))
+            : "Weather forecast not available";
 
-            var weatherSummary = forecasts.Any()
-                ? string.Join("\n", forecasts.GroupBy(f => f.Date.Date).Select(g =>
-                    $"{g.Key:MMM dd}: {g.First().Temperature}°{g.First().TemperatureUnit}, {g.First().ShortForecast}"))
-                : "Weather forecast not available";
-
-            var session = await agent.CreateSessionAsync(cancellationToken: cancellationToken);
-            var prompt = $@"Create a detailed {days}-day itinerary for {request.Destination}:
+        var prompt = $@"Create a detailed {days}-day itinerary for {request.Destination}:
 
 TRAVEL DETAILS:
 - Destination: {request.Destination}
@@ -109,13 +103,6 @@ Please create this detailed structure for all {days} days. Make sure:
 5. Include both popular sites and local experiences
 6. Timing is realistic with travel time between locations";
 
-            var response = await agent.RunAsync(prompt, session, cancellationToken: cancellationToken);
-
-            return response.Text ?? "Unable to generate itinerary.";
-        }
-        finally
-        {
-            await DeleteAgentAsync(agentHandle, cancellationToken);
-        }
+        return await RunPromptAsync(prompt, "Unable to generate itinerary.", cancellationToken);
     }
 }

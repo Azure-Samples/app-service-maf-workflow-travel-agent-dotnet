@@ -48,15 +48,9 @@ public class CurrencyConverterAgent : BaseAgent
         string destination,
         CancellationToken cancellationToken = default)
     {
-        var agentHandle = await CreateAgentAsync(cancellationToken);
-        var agent = agentHandle.Agent;
+        var conversion = await ConvertBudgetAsync(budgetAmount, fromCurrency, toCurrency, cancellationToken);
 
-        try
-        {
-            var conversion = await ConvertBudgetAsync(budgetAmount, fromCurrency, toCurrency, cancellationToken);
-
-            var session = await agent.CreateSessionAsync(cancellationToken: cancellationToken);
-            var prompt = $@"Provide currency advice for a traveler going to {destination}:
+        var prompt = $@"Provide currency advice for a traveler going to {destination}:
 
 Budget: {conversion.GetSummary()}
 
@@ -66,13 +60,6 @@ Please advise on:
 3. Typical costs in {destination} to help them understand their spending power
 4. Any currency-related tips or warnings for {destination}";
 
-            var response = await agent.RunAsync(prompt, session, cancellationToken: cancellationToken);
-
-            return response.Text ?? "Unable to generate currency advice.";
-        }
-        finally
-        {
-            await DeleteAgentAsync(agentHandle, cancellationToken);
-        }
+        return await RunPromptAsync(prompt, "Unable to generate currency advice.", cancellationToken);
     }
 }
