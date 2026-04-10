@@ -82,7 +82,7 @@ flowchart TB
         Phase3 --> Phase4
     end
     
-    AI[Azure AI Foundry<br/>GPT-4o + Agent Framework]
+    AI[Azure AI Foundry<br/>GPT-4o 2024-11-20 + Agent Framework]
 
     User -->|1. Submit Request| UI
     UI -->|2. POST /api/travel-plans| API
@@ -130,7 +130,7 @@ User fills out form with destination, dates, budget, interests, and preferences.
 - **Phase 3**: Budget Optimizer agent allocates funds
 - **Phase 4**: Coordinator agent assembles final plan
 - Each agent is a Foundry-backed AI agent instantiated by the shared layer for the current workflow
-- Agents use GPT-4o with specialized instructions
+- Agents use GPT-4o (`2024-11-20`) with specialized instructions
 - External APIs provide real-time data (weather, currency)
 
 ### 5. **Store and Return Results**
@@ -190,7 +190,7 @@ User fills out form with destination, dates, budget, interests, and preferences.
 - **Foundry-Backed Agents**: Server-side execution with sessions and runs
 - **Managed Lifecycle**: Agents created per request and cleaned up after use
 - **Conversation Context**: Session-based conversation management
-- **AI Orchestration**: GPT-4o model with custom instructions
+- **AI Orchestration**: GPT-4o (`2024-11-20`) model with custom instructions
 
 ### State Management
 - **Cosmos DB**: Centralized state storage with TTL for auto-cleanup

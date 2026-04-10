@@ -2,7 +2,7 @@
 
 A demonstration of building asynchronous, long-running AI applications using **multi-agent workflows** with the [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/overview/agent-framework-overview) on Azure App Service. This sample showcases **code-generated multi-agent orchestration** with 6 specialized AI agents, external API integrations (weather, currency), and background processing with Service Bus and Cosmos DB.
 
-> **Current baseline:** This repo is aligned to the Microsoft Agent Framework GA Foundry stack using `Microsoft.Agents.AI.Foundry` `1.1.0` and an Azure AI Foundry project endpoint provisioned by `azd`.
+> **Current baseline:** This repo is aligned to the Microsoft Agent Framework GA Foundry stack using `Microsoft.Agents.AI.Foundry` `1.1.0`, an Azure AI Foundry project endpoint provisioned by `azd`, and a default `gpt-4o` deployment pinned to the current `2024-11-20` release.
 
 > **🆕 What's Different?**  
 > This sample demonstrates **advanced multi-agent patterns** with code-generated workflow orchestration, whereas the [original single-agent sample](https://github.com/Azure-Samples/app-service-agent-framework-travel-agent-dotnet-webjob) uses a single Foundry-portal agent. This version creates 6 specialized agents in code (Currency Converter, Weather Advisor, Local Knowledge, Itinerary Planner, Budget Optimizer, Coordinator) that collaborate through a 4-phase workflow with parallel and sequential execution.
@@ -185,7 +185,7 @@ The background worker runs as a **Continuous WebJob**, providing better operatio
 
 Agent Framework enables building AI agents that execute complex, multi-step workflows:
 
-- **Multiple LLM Calls**: Iterative reasoning with GPT-4o, tool/function calling, context building
+- **Multiple LLM Calls**: Iterative reasoning with GPT-4o (`2024-11-20`), tool/function calling, context building
 - **Chain of Thought**: Multi-turn interactions where each response informs the next prompt
 - **External Integrations**: API calls for real-time data (weather, prices, availability)
 - **Complex Processing**: Budget calculations, itinerary optimization, content generation
@@ -286,7 +286,7 @@ flowchart TB
         Phase3 --> Phase4
     end
     
-    AI[Azure AI Foundry - GPT-4o<br/>Agent Framework Runtime]
+    AI[Azure AI Foundry - GPT-4o 2024-11-20<br/>Agent Framework Runtime]
 
     User -->|1. Submit Request| UI
     UI -->|2. POST /api/travel-plans| API
@@ -371,7 +371,7 @@ flowchart TB
    - **Why Cosmos over Redis?** See comparison below
 
 4. **Azure AI Foundry** - Agent Framework Runtime
-   - **AI Services**: Azure-hosted GPT-4o deployment
+   - **AI Services**: Azure-hosted GPT-4o (`2024-11-20`) deployment
    - **AI Project**: Foundry project endpoint used by the shared agent layer
    - **Foundry-backed Agent Flow**: GA `Microsoft.Agents.AI.Foundry` `1.1.0` integration
    - **Agent Runs / Sessions**: Structured execution with progress tracking
@@ -490,7 +490,7 @@ This will:
    - Service Bus namespace with `travel-plans` queue
    - Cosmos DB account with SQL API
    - Azure AI Foundry (AI Services + AI Project)
-   - GPT-4o model deployment (GlobalStandard 50K TPM)
+   - GPT-4o (`2024-11-20`) model deployment (GlobalStandard 50K TPM)
 3. Configure managed identities and RBAC roles
 4. Build and deploy the API application
 5. Output the web UI URL
@@ -555,7 +555,7 @@ After deployment, the following resources are created with managed identity auth
 - **Service Bus Queue**: `travel-plans` with max 3 delivery attempts, dead letter queue
 - **Cosmos DB**: SQL API with 24-hour TTL, role-based access
 - **Azure AI Foundry**: AI Services + AI Project child resource
-- **GPT-4o Deployment**: GlobalStandard deployment with 50K tokens-per-minute
+- **GPT-4o Deployment**: GlobalStandard deployment on version `2024-11-20` with 50K tokens-per-minute
 
 ### Environment Variables
 
@@ -569,7 +569,7 @@ All configuration except for the WebJob settings is automatically set via `azd`.
 | `CosmosDb__DatabaseName` | Database name (TravelPlanner) |
 | `CosmosDb__ContainerName` | Container name (`TaskStatus`) |
 | `Agent__AzureOpenAIEndpoint` | Azure AI Foundry project endpoint |
-| `Agent__ModelDeploymentName` | Model deployment name (gpt-4o) |
+| `Agent__ModelDeploymentName` | Model deployment name (defaults to `gpt-4o`) |
 
 > **Note:** `Agent__AzureOpenAIEndpoint` keeps its historical name in code/config, but the value should now be the **Foundry project endpoint** from `azd`, e.g. `https://<ai-services-name>.services.ai.azure.com/api/projects/<project-name>`.
 
@@ -738,7 +738,7 @@ Response when complete:
 
 ### AI Agent Errors
 
-1. **Check GPT-4o deployment:**
+1. **Check the GPT-4o (`2024-11-20`) deployment or newer default:**
    ```bash
    # List deployments
    az cognitiveservices account deployment list \
