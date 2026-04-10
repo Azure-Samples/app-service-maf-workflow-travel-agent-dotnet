@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging;
 using TravelPlanner.Shared.Models;
 using TravelPlanner.Shared.Workflows;
 
@@ -28,8 +27,8 @@ public class TravelAgentService : ITravelAgentService
         // Convert progress reporting format
         var workflowProgress = new Progress<WorkflowProgress>(update =>
         {
-            var stepWithAgent = string.IsNullOrEmpty(update.AgentName) 
-                ? update.Step 
+            var stepWithAgent = string.IsNullOrEmpty(update.AgentName)
+                ? update.Step
                 : $"[{update.AgentName}] {update.Step}";
             progress.Report((update.Percentage, stepWithAgent));
         });

@@ -20,7 +20,7 @@ if (!string.IsNullOrEmpty(serviceBusNamespace))
     {
         TransportType = ServiceBusTransportType.AmqpWebSockets
     };
-    
+
     builder.Services.AddSingleton(sp =>
         new ServiceBusClient(serviceBusNamespace, new DefaultAzureCredential(), serviceBusOptions));
 }
@@ -53,7 +53,7 @@ if (!string.IsNullOrEmpty(cosmosEndpoint) && !string.IsNullOrEmpty(databaseName)
         var cosmosClient = new CosmosClient(cosmosEndpoint, credential);
         return cosmosClient;
     });
-    
+
     builder.Services.AddSingleton(sp =>
     {
         var cosmosClient = sp.GetRequiredService<CosmosClient>();

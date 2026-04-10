@@ -1,6 +1,3 @@
-using Azure.AI.Agents.Persistent;
-using Microsoft.Agents.AI;
-
 namespace TravelPlanner.Shared.Agents;
 
 /// <summary>
@@ -12,14 +9,14 @@ public interface IAgent
     /// The unique identifier for this agent type
     /// </summary>
     string AgentType { get; }
-    
+
     /// <summary>
-    /// Creates a new Agent Framework agent instance
+    /// Creates a Foundry-backed agent instance for the current operation
     /// </summary>
-    Task<AIAgent> CreateAgentAsync(CancellationToken cancellationToken = default);
-    
+    Task<HostedAgentHandle> CreateAgentAsync(CancellationToken cancellationToken = default);
+
     /// <summary>
-    /// Cleans up agent resources
+    /// Cleans up any hosted agent resources created for the operation
     /// </summary>
-    Task DeleteAgentAsync(string agentId, CancellationToken cancellationToken = default);
+    Task DeleteAgentAsync(HostedAgentHandle agentHandle, CancellationToken cancellationToken = default);
 }

@@ -32,10 +32,10 @@ public class TravelPlanResponse
 public class TaskStatus
 {
     public string id { get; set; } = string.Empty; // Cosmos DB requires lowercase 'id'
-    public string TaskId 
-    { 
-        get => id; 
-        set => id = value; 
+    public string TaskId
+    {
+        get => id;
+        set => id = value;
     }
     public string Status { get; set; } = string.Empty; // "queued", "processing", "completed", "failed"
     public int ProgressPercentage { get; set; }

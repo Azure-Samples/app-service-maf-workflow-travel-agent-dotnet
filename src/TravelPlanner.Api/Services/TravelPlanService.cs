@@ -1,10 +1,9 @@
-using Azure.Identity;
 using Azure.Messaging.ServiceBus;
 using Microsoft.Azure.Cosmos;
+using System.Text.Json;
 using TravelPlanner.Shared.Constants;
 using TravelPlanner.Shared.Messages;
 using TravelPlanner.Shared.Models;
-using System.Text.Json;
 using TaskStatus = TravelPlanner.Shared.Models.TaskStatus;
 
 namespace TravelPlanner.Api.Services;
@@ -21,14 +20,14 @@ public interface ITravelPlanService
     /// <param name="request">The travel plan request details</param>
     /// <returns>Response containing task ID and status URLs</returns>
     Task<TravelPlanResponse> CreateTravelPlanAsync(TravelPlanRequest request);
-    
+
     /// <summary>
     /// Gets the current status of a travel planning task
     /// </summary>
     /// <param name="taskId">The unique task identifier</param>
     /// <returns>Current task status or null if not found</returns>
     Task<TaskStatus?> GetTaskStatusAsync(string taskId);
-    
+
     /// <summary>
     /// Retrieves the completed travel itinerary for a task
     /// </summary>
@@ -56,7 +55,7 @@ public class TravelPlanService : ITravelPlanService
         _cosmosContainer = cosmosContainer;
         _logger = logger;
         _configuration = configuration;
-        
+
         var queueName = configuration["ServiceBus:QueueName"] ?? "travel-plans";
         _serviceBusSender = serviceBusClient.CreateSender(queueName);
     }
@@ -64,8 +63,8 @@ public class TravelPlanService : ITravelPlanService
     public async Task<TravelPlanResponse> CreateTravelPlanAsync(TravelPlanRequest request)
     {
         var taskId = Guid.NewGuid().ToString("N");
-        
-        _logger.LogInformation("Creating travel plan task {TaskId} for destination {Destination}", 
+
+        _logger.LogInformation("Creating travel plan task {TaskId} for destination {Destination}",
             taskId, request.Destination);
 
         // Create the message for Service Bus
@@ -100,7 +99,7 @@ public class TravelPlanService : ITravelPlanService
         await StoreTaskStatusAsync(taskStatus);
 
         var baseUrl = _configuration["App:BaseUrl"] ?? "http://localhost:5000";
-        
+
         return new TravelPlanResponse
         {
             TaskId = taskId,

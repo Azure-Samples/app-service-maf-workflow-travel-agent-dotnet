@@ -1,5 +1,5 @@
-using System.Net.Http.Json;
 using Microsoft.Extensions.Logging;
+using System.Net.Http.Json;
 
 namespace TravelPlanner.Shared.ExternalServices;
 
@@ -9,24 +9,24 @@ namespace TravelPlanner.Shared.ExternalServices;
 public class FrankfurterCurrencyService : ICurrencyService
 {
     private const string API_BASE = "https://api.frankfurter.app";
-    
+
     private readonly HttpClient _httpClient;
     private readonly ILogger<FrankfurterCurrencyService> _logger;
-    
+
     public FrankfurterCurrencyService(HttpClient httpClient, ILogger<FrankfurterCurrencyService> logger)
     {
         _httpClient = httpClient;
         _logger = logger;
     }
-    
+
     public async Task<CurrencyConversion> GetExchangeRateAsync(
-        string fromCurrency, 
+        string fromCurrency,
         string toCurrency,
         CancellationToken cancellationToken = default)
     {
         return await ConvertAmountAsync(1.0m, fromCurrency, toCurrency, cancellationToken);
     }
-    
+
     public async Task<CurrencyConversion> ConvertAmountAsync(
         decimal amount,
         string fromCurrency,
@@ -36,14 +36,14 @@ public class FrankfurterCurrencyService : ICurrencyService
         try
         {
             _logger.LogInformation("Converting {Amount} {From} to {To}", amount, fromCurrency, toCurrency);
-            
+
             var url = $"{API_BASE}/latest?amount={amount}&from={fromCurrency.ToUpper()}&to={toCurrency.ToUpper()}";
             var response = await _httpClient.GetFromJsonAsync<FrankfurterResponse>(url, cancellationToken);
-            
+
             if (response?.Rates == null || !response.Rates.ContainsKey(toCurrency.ToUpper()))
             {
                 _logger.LogWarning("No exchange rate found for {From} to {To}", fromCurrency, toCurrency);
-                
+
                 // Fallback: return 1:1 if conversion fails
                 return new CurrencyConversion
                 {
@@ -55,13 +55,13 @@ public class FrankfurterCurrencyService : ICurrencyService
                     RateDate = DateTime.UtcNow
                 };
             }
-            
+
             var convertedAmount = response.Rates[toCurrency.ToUpper()];
             var exchangeRate = amount > 0 ? convertedAmount / amount : 0;
-            
-            _logger.LogInformation("Conversion successful: {Amount} {From} = {Converted} {To}", 
+
+            _logger.LogInformation("Conversion successful: {Amount} {From} = {Converted} {To}",
                 amount, fromCurrency, convertedAmount, toCurrency);
-            
+
             return new CurrencyConversion
             {
                 OriginalAmount = amount,
@@ -75,7 +75,7 @@ public class FrankfurterCurrencyService : ICurrencyService
         catch (HttpRequestException ex)
         {
             _logger.LogError(ex, "HTTP error during currency conversion");
-            
+
             // Fallback
             return new CurrencyConversion
             {
@@ -93,7 +93,7 @@ public class FrankfurterCurrencyService : ICurrencyService
             throw;
         }
     }
-    
+
     // Frankfurter API response model
     private class FrankfurterResponse
     {

@@ -38,10 +38,10 @@ public class TravelPlansController : ControllerBase
         _logger.LogInformation("Received travel plan request for {Destination}", request.Destination);
 
         var response = await _travelPlanService.CreateTravelPlanAsync(request);
-        
+
         return AcceptedAtAction(
-            nameof(GetTaskStatus), 
-            new { taskId = response.TaskId }, 
+            nameof(GetTaskStatus),
+            new { taskId = response.TaskId },
             response);
     }
 
@@ -54,7 +54,7 @@ public class TravelPlansController : ControllerBase
     public async Task<ActionResult<TaskStatus>> GetTaskStatus(string taskId)
     {
         var status = await _travelPlanService.GetTaskStatusAsync(taskId);
-        
+
         if (status == null)
         {
             return NotFound(new { message = $"Task {taskId} not found" });
@@ -81,7 +81,7 @@ public class TravelPlansController : ControllerBase
     {
         // First check the status
         var status = await _travelPlanService.GetTaskStatusAsync(taskId);
-        
+
         if (status == null)
         {
             return NotFound(new { message = $"Task {taskId} not found" });
@@ -89,15 +89,15 @@ public class TravelPlansController : ControllerBase
 
         if (status.Status != TaskStatusConstants.Completed)
         {
-            return StatusCode(425, new 
-            { 
+            return StatusCode(425, new
+            {
                 message = $"Task is not yet completed. Current status: {status.Status}",
                 currentStatus = status
             });
         }
 
         var itinerary = await _travelPlanService.GetTravelItineraryAsync(taskId);
-        
+
         if (itinerary == null)
         {
             return NotFound(new { message = $"Result for task {taskId} not found" });

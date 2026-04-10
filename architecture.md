@@ -82,7 +82,7 @@ flowchart TB
         Phase3 --> Phase4
     end
     
-    AI[Azure AI Foundry<br/>GPT-4o + Agent Framework]
+    AI[Azure AI Foundry<br/>GPT-4o 2024-11-20 + Agent Framework]
 
     User -->|1. Submit Request| UI
     UI -->|2. POST /api/travel-plans| API
@@ -129,8 +129,8 @@ User fills out form with destination, dates, budget, interests, and preferences.
 - **Phase 2**: Itinerary Planner agent creates daily schedule
 - **Phase 3**: Budget Optimizer agent allocates funds
 - **Phase 4**: Coordinator agent assembles final plan
-- Each agent is a persistent AI agent created on Azure AI Foundry
-- Agents use GPT-4o with specialized instructions
+- Each agent is a Foundry-backed AI agent instantiated by the shared layer for the current workflow
+- Agents use GPT-4o (`2024-11-20`) with specialized instructions
 - External APIs provide real-time data (weather, currency)
 
 ### 5. **Store and Return Results**
@@ -159,10 +159,10 @@ User fills out form with destination, dates, budget, interests, and preferences.
 ### ✅ Azure AI Agent Framework
 - **Multi-Agent Workflows**: Code-defined orchestration of specialized agents
 - **Parallel Execution**: Independent agents run simultaneously
-- **Server-side persistent agents**: Agents created on Azure AI Foundry infrastructure
+- **Foundry-backed agents**: Agents run on Azure AI Foundry through the GA `Microsoft.Agents.AI.Foundry` integration
 - **Managed lifecycle**: Agents created per workflow phase, cleaned up after use
 - **External API Integration**: Weather and currency APIs enhance agent capabilities
-- **Conversation context**: Each agent maintains thread-based conversation history
+- **Conversation context**: Each agent maintains session-based conversation state
 
 ### ✅ Managed Identity
 - No credentials in code
@@ -187,10 +187,10 @@ User fills out form with destination, dates, budget, interests, and preferences.
 - **Progress Tracking**: Real-time status updates (queued → processing → completed)
 
 ### Azure AI Agent Framework
-- **Persistent Agents**: Server-side agents with threads and runs
+- **Foundry-Backed Agents**: Server-side execution with sessions and runs
 - **Managed Lifecycle**: Agents created per request and cleaned up after use
-- **Conversation Context**: Thread-based conversation management
-- **AI Orchestration**: GPT-4o model with custom instructions
+- **Conversation Context**: Session-based conversation management
+- **AI Orchestration**: GPT-4o (`2024-11-20`) model with custom instructions
 
 ### State Management
 - **Cosmos DB**: Centralized state storage with TTL for auto-cleanup

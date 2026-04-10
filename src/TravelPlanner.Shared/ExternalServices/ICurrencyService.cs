@@ -9,10 +9,10 @@ public interface ICurrencyService
     /// Gets the exchange rate between two currencies
     /// </summary>
     Task<CurrencyConversion> GetExchangeRateAsync(
-        string fromCurrency, 
+        string fromCurrency,
         string toCurrency,
         CancellationToken cancellationToken = default);
-    
+
     /// <summary>
     /// Converts an amount from one currency to another
     /// </summary>
@@ -34,7 +34,7 @@ public class CurrencyConversion
     public string TargetCurrency { get; set; } = string.Empty;
     public decimal ExchangeRate { get; set; }
     public DateTime RateDate { get; set; }
-    
+
     public string GetSummary()
     {
         return $"{OriginalAmount:N2} {OriginalCurrency} = {ConvertedAmount:N2} {TargetCurrency} " +
