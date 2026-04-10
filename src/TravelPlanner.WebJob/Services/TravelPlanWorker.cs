@@ -3,11 +3,10 @@ using Microsoft.Azure.Cosmos;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using System.Text.Json;
 using TravelPlanner.Shared.Constants;
 using TravelPlanner.Shared.Messages;
 using TravelPlanner.Shared.Models;
-using TravelPlanner.WebJob.Services;
-using System.Text.Json;
 using TaskStatus = TravelPlanner.Shared.Models.TaskStatus;
 
 namespace TravelPlanner.WebJob.Services;
@@ -51,9 +50,9 @@ public class TravelPlanWorker : BackgroundService
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         _logger.LogInformation("Travel Planner WebJob starting...");
-        
+
         await _processor.StartProcessingAsync(stoppingToken);
-        
+
         _logger.LogInformation("WebJob is now processing messages from Service Bus queue");
 
         // Keep the worker running
@@ -85,9 +84,9 @@ public class TravelPlanWorker : BackgroundService
             try
             {
                 var existingStatus = await _cosmosContainer.ReadItemAsync<TaskStatus>(
-                    message.TaskId, 
+                    message.TaskId,
                     new PartitionKey(message.TaskId));
-                
+
                 if (existingStatus.Resource.Status == TaskStatusConstants.Completed)
                 {
                     _logger.LogInformation(
@@ -96,7 +95,7 @@ public class TravelPlanWorker : BackgroundService
                     await args.CompleteMessageAsync(args.Message);
                     return;
                 }
-                
+
                 if (existingStatus.Resource.Status == TaskStatusConstants.Processing)
                 {
                     _logger.LogWarning(
@@ -178,16 +177,16 @@ public class TravelPlanWorker : BackgroundService
 
     private Task ErrorHandler(ProcessErrorEventArgs args)
     {
-        _logger.LogError(args.Exception, 
+        _logger.LogError(args.Exception,
             "Error in Service Bus processor. Source: {ErrorSource}, Entity: {EntityPath}",
             args.ErrorSource, args.EntityPath);
         return Task.CompletedTask;
     }
 
     private async Task UpdateTaskStatusAsync(
-        string taskId, 
-        string status, 
-        int progressPercentage, 
+        string taskId,
+        string status,
+        int progressPercentage,
         string currentStep,
         string? errorMessage = null)
     {
@@ -225,7 +224,7 @@ public class TravelPlanWorker : BackgroundService
     private async Task StoreResultAsync(string taskId, TravelItinerary itinerary)
     {
         var resultId = $"{taskId}_result";
-        
+
         // Store the itinerary with TTL for automatic cleanup
         var document = new
         {
@@ -233,9 +232,9 @@ public class TravelPlanWorker : BackgroundService
             itinerary,
             ttl = 86400 // 24 hours
         };
-        
+
         await _cosmosContainer.UpsertItemAsync(document, new PartitionKey(resultId));
-        
+
         _logger.LogInformation("Stored travel itinerary result for task {TaskId}", taskId);
     }
 

@@ -1,5 +1,5 @@
-using System.Net.Http.Json;
 using Microsoft.Extensions.Logging;
+using System.Net.Http.Json;
 
 namespace TravelPlanner.Shared.ExternalServices;
 
@@ -10,15 +10,15 @@ public class NWSWeatherService : IWeatherService
 {
     private const string NWS_API_BASE = "https://api.weather.gov";
     private const string USER_AGENT = "TravelPlanner/1.0 (https://github.com/Azure-Samples)";
-    
+
     private readonly HttpClient _httpClient;
     private readonly ILogger<NWSWeatherService> _logger;
-    
+
     public NWSWeatherService(HttpClient httpClient, ILogger<NWSWeatherService> logger)
     {
         _httpClient = httpClient;
         _logger = logger;
-        
+
         // NWS requires a User-Agent header
         if (!_httpClient.DefaultRequestHeaders.Contains("User-Agent"))
         {
@@ -26,9 +26,9 @@ public class NWSWeatherService : IWeatherService
             _httpClient.DefaultRequestHeaders.Add("Accept", "application/geo+json");
         }
     }
-    
+
     public async Task<WeatherForecast[]> GetForecastAsync(
-        double latitude, 
+        double latitude,
         double longitude,
         DateTime startDate,
         int days,
@@ -37,27 +37,27 @@ public class NWSWeatherService : IWeatherService
         try
         {
             _logger.LogInformation("Fetching NWS forecast for {Latitude}, {Longitude}", latitude, longitude);
-            
+
             // Step 1: Get grid point data
             var pointsUrl = $"{NWS_API_BASE}/points/{latitude:F4},{longitude:F4}";
             var pointsResponse = await _httpClient.GetFromJsonAsync<NWSPointsResponse>(pointsUrl, cancellationToken);
-            
+
             if (pointsResponse?.Properties?.Forecast == null)
             {
                 _logger.LogWarning("No forecast URL found for location");
                 return Array.Empty<WeatherForecast>();
             }
-            
+
             // Step 2: Get forecast data
             var forecastUrl = pointsResponse.Properties.Forecast;
             var forecastResponse = await _httpClient.GetFromJsonAsync<NWSForecastResponse>(forecastUrl, cancellationToken);
-            
+
             if (forecastResponse?.Properties?.Periods == null)
             {
                 _logger.LogWarning("No forecast periods found");
                 return Array.Empty<WeatherForecast>();
             }
-            
+
             // Step 3: Convert to our model (limit to requested days * 2 for day/night periods)
             var forecasts = forecastResponse.Properties.Periods
                 .Take(days * 2)
@@ -74,7 +74,7 @@ public class NWSWeatherService : IWeatherService
                     IsDaytime = p.IsDaytime ?? true
                 })
                 .ToArray();
-            
+
             _logger.LogInformation("Successfully fetched {Count} forecast periods", forecasts.Length);
             return forecasts;
         }
@@ -89,28 +89,28 @@ public class NWSWeatherService : IWeatherService
             return Array.Empty<WeatherForecast>();
         }
     }
-    
+
     // NWS API response models
     private class NWSPointsResponse
     {
         public NWSProperties? Properties { get; set; }
     }
-    
+
     private class NWSProperties
     {
         public string? Forecast { get; set; }
     }
-    
+
     private class NWSForecastResponse
     {
         public NWSForecastProperties? Properties { get; set; }
     }
-    
+
     private class NWSForecastProperties
     {
         public List<NWSPeriod>? Periods { get; set; }
     }
-    
+
     private class NWSPeriod
     {
         public string? Name { get; set; }

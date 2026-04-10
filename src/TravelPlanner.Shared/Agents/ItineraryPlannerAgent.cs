@@ -1,10 +1,8 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using TravelPlanner.Shared.ExternalServices;
 using TravelPlanner.Shared.Models;
 using TravelPlanner.Shared.Services;
-using TravelPlanner.Shared.ExternalServices;
-using Azure.AI.Agents.Persistent;
-using Microsoft.Agents.AI;
 
 namespace TravelPlanner.Shared.Agents;
 
@@ -15,34 +13,35 @@ public class ItineraryPlannerAgent : BaseAgent
 {
     public override string AgentType => "ItineraryPlanner";
     protected override string AgentName => "Itinerary Planning Expert";
-    
+
     protected override string Instructions => "You are an expert travel itinerary planner. Create detailed day-by-day plans with specific timing, realistic travel times, actual venues, meal recommendations, and weather considerations. Balance popular sites with hidden gems. Match activities to interests and travel style.";
 
     public ItineraryPlannerAgent(
         ILogger<ItineraryPlannerAgent> logger,
-        IOptions<AgentOptions> options) 
+        IOptions<AgentOptions> options)
         : base(logger, options)
     {
     }
-    
+
     public async Task<string> CreateItineraryAsync(
         TravelPlanRequest request,
         WeatherForecast[] forecasts,
         string localKnowledge,
         CancellationToken cancellationToken = default)
     {
-        var agent = await CreateAgentAsync(cancellationToken);
-        
+        var agentHandle = await CreateAgentAsync(cancellationToken);
+        var agent = agentHandle.Agent;
+
         try
         {
             var days = (request.EndDate - request.StartDate).Days + 1;
-            
-            var weatherSummary = forecasts.Any() 
+
+            var weatherSummary = forecasts.Any()
                 ? string.Join("\n", forecasts.GroupBy(f => f.Date.Date).Select(g =>
                     $"{g.Key:MMM dd}: {g.First().Temperature}°{g.First().TemperatureUnit}, {g.First().ShortForecast}"))
                 : "Weather forecast not available";
-            
-            var thread = agent.GetNewThread();
+
+            var session = await agent.CreateSessionAsync(cancellationToken: cancellationToken);
             var prompt = $@"Create a detailed {days}-day itinerary for {request.Destination}:
 
 TRAVEL DETAILS:
@@ -110,13 +109,13 @@ Please create this detailed structure for all {days} days. Make sure:
 5. Include both popular sites and local experiences
 6. Timing is realistic with travel time between locations";
 
-            var response = await agent.RunAsync(prompt, thread, cancellationToken: cancellationToken);
-            
+            var response = await agent.RunAsync(prompt, session, cancellationToken: cancellationToken);
+
             return response.Text ?? "Unable to generate itinerary.";
         }
         finally
         {
-            await DeleteAgentAsync(agent.Id, cancellationToken);
+            await DeleteAgentAsync(agentHandle, cancellationToken);
         }
     }
 }

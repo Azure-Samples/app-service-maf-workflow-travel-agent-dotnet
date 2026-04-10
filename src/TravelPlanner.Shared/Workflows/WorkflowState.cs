@@ -10,12 +10,12 @@ public class WorkflowState
     public List<string> CompletedSteps { get; set; } = new();
     public int CurrentPhase { get; set; }
     public DateTime StartedAt { get; set; } = DateTime.UtcNow;
-    
+
     public void AddToContext(string key, object value)
     {
         Context[key] = value;
     }
-    
+
     public T? GetFromContext<T>(string key)
     {
         if (Context.TryGetValue(key, out var value) && value is T typedValue)
@@ -24,7 +24,7 @@ public class WorkflowState
         }
         return default;
     }
-    
+
     public void MarkStepComplete(string stepName)
     {
         if (!CompletedSteps.Contains(stepName))

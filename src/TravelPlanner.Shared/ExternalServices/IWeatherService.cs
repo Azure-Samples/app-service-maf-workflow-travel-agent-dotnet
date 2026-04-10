@@ -9,8 +9,8 @@ public interface IWeatherService
     /// Gets weather forecast for a location (US only for NWS)
     /// </summary>
     Task<WeatherForecast[]> GetForecastAsync(
-        double latitude, 
-        double longitude, 
+        double latitude,
+        double longitude,
         DateTime startDate,
         int days,
         CancellationToken cancellationToken = default);
@@ -30,11 +30,11 @@ public class WeatherForecast
     public string WindSpeed { get; set; } = string.Empty;
     public string WindDirection { get; set; } = string.Empty;
     public bool IsDaytime { get; set; }
-    
+
     public List<string> GetRecommendations()
     {
         var recommendations = new List<string>();
-        
+
         // Temperature-based recommendations
         if (Temperature < 40)
         {
@@ -48,25 +48,25 @@ public class WeatherForecast
         {
             recommendations.Add("Dress in light, breathable clothing");
         }
-        
+
         // Forecast-based recommendations
         if (ShortForecast.Contains("rain", StringComparison.OrdinalIgnoreCase) ||
             ShortForecast.Contains("shower", StringComparison.OrdinalIgnoreCase))
         {
             recommendations.Add("Don't forget an umbrella or rain jacket");
         }
-        
+
         if (ShortForecast.Contains("snow", StringComparison.OrdinalIgnoreCase))
         {
             recommendations.Add("Waterproof boots and winter gear recommended");
         }
-        
+
         if (ShortForecast.Contains("sunny", StringComparison.OrdinalIgnoreCase) ||
             ShortForecast.Contains("clear", StringComparison.OrdinalIgnoreCase))
         {
             recommendations.Add("Sunscreen and sunglasses recommended");
         }
-        
+
         return recommendations;
     }
 }

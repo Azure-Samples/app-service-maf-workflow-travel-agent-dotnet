@@ -1,8 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using TravelPlanner.Shared.Services;
-using Azure.AI.Agents.Persistent;
-using Microsoft.Agents.AI;
 
 namespace TravelPlanner.Shared.Agents;
 
@@ -13,27 +11,28 @@ public class LocalKnowledgeAgent : BaseAgent
 {
     public override string AgentType => "LocalKnowledge";
     protected override string AgentName => "Local Expert & Cultural Guide";
-    
+
     protected override string Instructions => "You are a local knowledge expert. Provide cultural insights, safety tips, local transportation, authentic experiences, customs, tipping practices, emergency contacts, useful phrases, and common scams. Help travelers feel confident and respectful in their destination.";
 
     public LocalKnowledgeAgent(
         ILogger<LocalKnowledgeAgent> logger,
-        IOptions<AgentOptions> options) 
+        IOptions<AgentOptions> options)
         : base(logger, options)
     {
     }
-    
+
     public async Task<string> GetLocalKnowledgeAsync(
         string destination,
         string[] interests,
         string? specialRequests,
         CancellationToken cancellationToken = default)
     {
-        var agent = await CreateAgentAsync(cancellationToken);
-        
+        var agentHandle = await CreateAgentAsync(cancellationToken);
+        var agent = agentHandle.Agent;
+
         try
         {
-            var thread = agent.GetNewThread();
+            var session = await agent.CreateSessionAsync(cancellationToken: cancellationToken);
             var prompt = $@"Provide comprehensive local knowledge for {destination}:
 
 TRAVELER INTERESTS: {string.Join(", ", interests)}
@@ -75,13 +74,13 @@ Please provide:
 
 Tailor advice to their interests: {string.Join(", ", interests)}";
 
-            var response = await agent.RunAsync(prompt, thread, cancellationToken: cancellationToken);
-            
+            var response = await agent.RunAsync(prompt, session, cancellationToken: cancellationToken);
+
             return response.Text ?? "Unable to generate local knowledge.";
         }
         finally
         {
-            await DeleteAgentAsync(agent.Id, cancellationToken);
+            await DeleteAgentAsync(agentHandle, cancellationToken);
         }
     }
 }

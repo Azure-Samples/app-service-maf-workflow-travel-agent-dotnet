@@ -1,7 +1,6 @@
 using Azure.Identity;
 using Azure.Messaging.ServiceBus;
 using Microsoft.Azure.Cosmos;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -22,7 +21,7 @@ if (!string.IsNullOrEmpty(serviceBusNamespace))
     {
         TransportType = ServiceBusTransportType.AmqpWebSockets
     };
-    
+
     builder.Services.AddSingleton(sp =>
         new ServiceBusClient(serviceBusNamespace, new DefaultAzureCredential(), serviceBusOptions));
 }
@@ -55,7 +54,7 @@ if (!string.IsNullOrEmpty(cosmosEndpoint) && !string.IsNullOrEmpty(databaseName)
         var cosmosClient = new CosmosClient(cosmosEndpoint, credential);
         return cosmosClient;
     });
-    
+
     builder.Services.AddSingleton(sp =>
     {
         var cosmosClient = sp.GetRequiredService<CosmosClient>();
